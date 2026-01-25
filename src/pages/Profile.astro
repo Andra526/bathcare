@@ -1,0 +1,157 @@
+---
+import Layout from "../layouts/Layout.astro"; 
+import "../styles/Global.css";
+const title = "Biodata Profil - BATHCARE";
+---
+
+<Layout title={title}>
+  <div class="max-w-2xl mx-auto my-10 p-8 bg-white shadow-xl rounded-2xl border border-gray-100">
+    
+    <div class="flex items-center gap-6 mb-8 p-4 bg-slate-50 rounded-xl border border-slate-100 shadow-sm">
+      <div id="avatar-display" class="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center text-white text-3xl font-bold shadow-md border-4 border-white transition-all">
+        ?
+      </div>
+      <div>
+        <h2 id="display-name" class="text-2xl font-bold text-slate-800 transition-all">User Baru</h2>
+        <p id="display-email" class="text-gray-500 italic text-sm">Data belum diisi</p>
+        <div id="status-badge" class="mt-1 inline-block px-2 py-0.5 bg-cyan-100 text-cyan-700 text-[10px] font-bold uppercase rounded text-center">Mode Edit</div>
+      </div>
+    </div>
+
+    <div class="bg-white p-2 mb-6">
+        <h3 class="text-lg font-bold mb-4 text-slate-700 flex items-center gap-2 border-b pb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            Biodata Diri
+        </h3>
+        
+        <form id="profile-form" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Nama Lengkap</label>
+              <input type="text" id="name" name="name" class="mt-1 block w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-cyan-500 outline-none transition-all" placeholder="Masukkan nama..." required />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Email</label>
+              <input type="email" id="email" name="email" class="mt-1 block w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-cyan-500 outline-none transition-all" placeholder="nama@mail.com" required />
+            </div>
+          </div>
+    
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Bio Singkat</label>
+            <textarea id="bio" name="bio" rows="3" class="mt-1 block w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-cyan-500 outline-none transition-all" placeholder="Ceritakan tentang diri Anda..."></textarea>
+          </div>
+    
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Tanggal Lahir</label>
+              <input type="date" id="birthdate" name="birthdate" class="mt-1 block w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-cyan-500 outline-none transition-all" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Jenis Kelamin</label>
+              <select id="gender" name="gender" class="mt-1 block w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-cyan-500 outline-none transition-all">
+                <option value="">Pilih...</option>
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+          </div>
+    
+          <div class="flex flex-col gap-3 pt-6">
+            <div class="flex flex-col md:flex-row gap-3">
+                <button type="submit" class="flex-[2] bg-slate-900 text-white font-bold py-3.5 rounded-xl hover:bg-cyan-700 transform active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l6-6a1 1 0 00-1.414-1.414l-5.293 5.293-2.293-2.293z" />
+                    </svg>
+                    Simpan Permanen
+                </button>
+                <a href="/" class="flex-1 bg-gray-100 text-slate-600 font-bold py-3.5 rounded-xl hover:bg-gray-200 transition-all text-center border border-gray-200 flex items-center justify-center gap-2">
+                    Kembali ke Home
+                </a>
+            </div>
+            
+            <button type="button" id="delete-btn" class="w-full mt-2 text-red-500 text-xs font-bold py-2 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-100 flex items-center justify-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Hapus & Reset Data Profil
+            </button>
+          </div>
+        </form>
+    </div>
+    
+    <div id="success-msg" class="hidden fixed bottom-10 left-1/2 -translate-x-1/2 animate-bounce p-4 bg-green-600 text-white rounded-2xl text-center font-bold shadow-2xl z-50">
+      ✓ Data Berhasil Disimpan!
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const form = document.getElementById('profile-form') as HTMLFormElement;
+  const deleteBtn = document.getElementById('delete-btn');
+  const nameInput = document.getElementById('name') as HTMLInputElement;
+  const emailInput = document.getElementById('email') as HTMLInputElement;
+  const successMsg = document.getElementById('success-msg');
+
+  // 1. Fungsi Update Preview (Real-time)
+  function updatePreview() {
+    const nameVal = nameInput.value;
+    const emailVal = emailInput.value;
+    
+    document.getElementById('display-name')!.innerText = nameVal || 'User Baru';
+    document.getElementById('display-email')!.innerText = emailVal || 'Data belum diisi';
+    document.getElementById('avatar-display')!.innerText = nameVal ? nameVal.charAt(0).toUpperCase() : '?';
+  }
+
+  // 2. Fungsi Load Data (Permanen)
+  function loadData() {
+    const savedData = localStorage.getItem('userProfile');
+    const badge = document.getElementById('status-badge')!;
+
+    if (savedData) {
+      const data = JSON.parse(savedData);
+      (document.getElementById('name') as HTMLInputElement).value = data.name || '';
+      (document.getElementById('email') as HTMLInputElement).value = data.email || '';
+      (document.getElementById('bio') as HTMLTextAreaElement).value = data.bio || '';
+      (document.getElementById('birthdate') as HTMLInputElement).value = data.birthdate || '';
+      (document.getElementById('gender') as HTMLSelectElement).value = data.gender || '';
+      
+      updatePreview();
+      
+      badge.innerText = "Profil Tersimpan";
+      badge.className = "mt-1 inline-block px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-bold uppercase rounded text-center";
+    } else {
+      form.reset();
+      updatePreview();
+      badge.innerText = "Mode Edit";
+      badge.className = "mt-1 inline-block px-2 py-0.5 bg-cyan-100 text-cyan-700 text-[10px] font-bold uppercase rounded text-center";
+    }
+  }
+
+  // 3. Event Listeners
+  nameInput?.addEventListener('input', updatePreview);
+  emailInput?.addEventListener('input', updatePreview);
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const formData = new FormData(form);
+    const profileObject = Object.fromEntries(formData.entries());
+    
+    localStorage.setItem('userProfile', JSON.stringify(profileObject));
+    loadData();
+    
+    successMsg?.classList.remove('hidden');
+    setTimeout(() => successMsg?.classList.add('hidden'), 3000);
+  });
+
+  deleteBtn?.addEventListener('click', () => {
+    if (confirm('Hapus semua data profil secara permanen?')) {
+        localStorage.removeItem('userProfile');
+        loadData();
+    }
+  });
+
+  // Inisialisasi awal
+  loadData();
+</script>

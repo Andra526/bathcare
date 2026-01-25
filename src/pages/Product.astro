@@ -1,7 +1,280 @@
 ---
 import FrontEnd from "../layouts/FrontEnd.astro";
+
+const productsFromDB = [
+  { 
+    id: 2148, 
+    name: "Harmony Sabun Mandi Batang Grape 70g", 
+    price: 4000, 
+    cat: "Alat Mandi", 
+    stock: 91,
+    img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmikZ-8Wt4yGg7z99XrPOZ7DDqPmg0viGBTw&s" 
+  },
+  { 
+    id: 2149, 
+    name: "Listerine Mouthwash Antiseptic 250ml", 
+    price: 27500, 
+    cat: "Perawatan Mulut", 
+    stock: 99,
+    img: "https://image.astronauts.cloud/product-images/2024/4/ListerineMouthwashCoolMintObatKumur1_4c406389-d46e-4cdf-a022-2b4b24fd4b5b_900x900.jpeg"
+  },
+  { 
+    id: 2165, 
+    name: "Sampo Lifebuoy 170ml", 
+    price: 18000, 
+    cat: "Perawatan Rambut", 
+    stock: 100,
+    img: "https://d2qjkwm11akmwu.cloudfront.net/products/839799_25-2-2019_11-21-12-1665789215.webp"
+  },
+  { 
+    id: 2170, 
+    name: "Face Wash Ms Glow 100 Ml", 
+    price: 70000, 
+    cat: "Pembersih Wajah", 
+    stock: 80,
+    img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGantdHeBr2yQy8m1GQXdYgJqCyxLw8KMeuw&s"
+  },
+  { 
+    id: 2146, 
+    name: "Sabun Lifebuoy Total 10 110g", 
+    price: 5500, 
+    cat: "Alat Mandi", 
+    stock: 100,
+    img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2nmeRpzQOLqavFYGmKF6jgDBZI_UNxaWojw&s"
+  },
+  { 
+    id: 2137, 
+    name: "Sabun Shinzui Kensho 85 Gram", 
+    price: 13500, 
+    cat: "Alat Mandi", 
+    stock: 100,
+    img: "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/MTA-2411256/shinzui_shinzui-kensho-bar-soap--85-g-_full04.jpg"
+  },
+  { 
+    id: 2150, 
+    name: "Face Wash Brightening Kahf", 
+    price: 39000, 
+    cat: "Pembersih Wajah", 
+    stock: 89,
+    img: "https://guardianindonesia.co.id/media/catalog/product/3/0/3099591.png?format=jpeg"
+  },
+  { 
+    id: 2133, 
+    name: "Sikat Gigi Formula Diamond 3 Pcs", 
+    price: 18000, 
+    cat: "Odol & Pasta Gigi", 
+    stock: 100,
+    img: "https://c.alfagift.id/product/1/1_A19210002491_20240709101026432_base.jpg"
+  }
+];
+
+const products = productsFromDB.map((p) => ({
+  ...p,
+  desc: `Produk berkualitas dari GenexMart dengan stok tersedia: ${p.stock} unit.`,
+  tag: p.stock < 90 ? "Terlaris" : null
+}));
 ---
 
 <FrontEnd>
-  <h1>Halaman Product</h1>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <main 
+    class="bg-[#FDFBF9] min-h-screen p-6" 
+    x-data="{ 
+      openCart: false,
+      openDetail: false,
+      customerName: '',
+      transactionDate: new Date().toISOString().split('T')[0], 
+      selectedProduct: {},
+      cart: [],
+      
+      showDetail(prod) {
+        this.selectedProduct = prod;
+        this.openDetail = true;
+      },
+
+      addToCart(prod) {
+        const found = this.cart.find(item => item.id === prod.id);
+        if (found) {
+          found.qty++;
+        } else {
+          this.cart.push({ ...prod, qty: 1 });
+        }
+      },
+
+      checkout() {
+        if (this.cart.length === 0) {
+          alert('Keranjang belanja Anda masih kosong!');
+          return;
+        }
+
+        if (!this.customerName.trim()) {
+          alert('Mohon masukkan nama Anda sebelum checkout!');
+          return;
+        }
+
+        const existingSales = JSON.parse(localStorage.getItem('sales_data') || '[]');
+        const trxId = 'TRX-' + Date.now();
+
+        const newTransactions = this.cart.map(item => ({
+          id: Date.now() + Math.random(),
+          trxId: trxId,
+          buyer: this.customerName,
+          name: item.name,
+          img: item.img, 
+          qty: item.qty,
+          price: item.price,
+          subtotal: item.price * item.qty,
+          date: this.transactionDate, 
+          timestamp: new Date().toLocaleString('id-ID')
+        }));
+
+        const updatedSales = [...existingSales, ...newTransactions];
+        localStorage.setItem('sales_data', JSON.stringify(updatedSales));
+
+        window.dispatchEvent(new Event('storage'));
+
+        alert(`Terima kasih ${this.customerName}! Pesanan untuk tanggal ${this.transactionDate} berhasil diproses.`);
+        
+        this.cart = [];
+        this.customerName = '';
+        this.openCart = false;
+      },
+
+      get total() {
+        return this.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      },
+      get cartCount() {
+        return this.cart.reduce((sum, item) => sum + item.qty, 0);
+      }
+    }"
+  >
+    <div class="flex items-center justify-end max-w-7xl mx-auto mb-8">
+      <button @click="openCart = true" class="group relative bg-white border-2 border-[#7D3C1A] p-3 rounded-2xl hover:bg-[#7D3C1A] transition-all duration-300 shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-[#7D3C1A] group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        </svg>
+        <template x-if="cartCount > 0">
+          <span class="absolute -top-2 -right-2 bg-orange-600 text-white text-[11px] font-bold h-6 w-6 flex items-center justify-center rounded-full ring-4 ring-white" x-text="cartCount"></span>
+        </template>
+      </button>
+    </div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {products.map((product) => (
+        <div class="group bg-white rounded-3xl border border-stone-100 overflow-hidden hover:shadow-2xl hover:shadow-stone-200 transition-all duration-500">
+          <div 
+            class="relative aspect-square overflow-hidden bg-stone-50 cursor-pointer"
+            @click={`showDetail(${JSON.stringify(product)})`}
+          >
+            {product.tag && (
+              <div class="absolute top-4 left-4 z-10 bg-[#7D3C1A] text-white text-[10px] font-bold px-3 py-1.5 rounded-full shadow-lg">
+                {product.tag}
+              </div>
+            )}
+            <img src={product.img} alt={product.name} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          </div>
+
+          <div class="p-6">
+            <span class="text-[10px] font-bold text-stone-400 uppercase tracking-widest">{product.cat}</span>
+            <h4 class="text-sm font-bold text-slate-800 mt-1 h-10 line-clamp-2 leading-tight">{product.name}</h4>
+            
+            <div class="mt-6 flex items-end justify-between">
+              <div>
+                <p class="text-[10px] text-slate-400 font-semibold mb-1">HARGA SATUAN</p>
+                <span class="text-lg font-black text-slate-900">Rp {product.price.toLocaleString('id-ID')}</span>
+              </div>
+              <button 
+                @click={`addToCart(${JSON.stringify(product)})`} 
+                class="bg-[#7D3C1A] text-white p-3 rounded-xl hover:bg-[#5D2C13] transition-colors shadow-lg"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path d="M12 4v16m8-8H4" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div x-show="openDetail" class="fixed inset-0 z-[200] flex items-center justify-center p-4" style="display: none;" x-cloak>
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" @click="openDetail = false"></div>
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl relative z-10 flex flex-col md:flex-row" x-transition>
+            <button @click="openDetail = false" class="absolute top-4 right-4 z-[50] bg-white/80 backdrop-blur-md text-slate-400 hover:text-red-500 p-2 rounded-full shadow-sm transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+
+            <div class="w-full md:w-1/2 aspect-square">
+                <img :src="selectedProduct.img" class="w-full h-full object-cover">
+            </div>
+            <div class="p-8 md:w-1/2 flex flex-col justify-center relative bg-white">
+                <span class="text-xs font-bold text-[#7D3C1A]" x-text="selectedProduct.cat"></span>
+                <h2 class="text-2xl font-black text-slate-900 mt-2" x-text="selectedProduct.name"></h2>
+                <p class="text-slate-500 text-sm mt-4" x-text="selectedProduct.desc"></p>
+                <div class="mt-6">
+                    <span class="text-2xl font-black text-slate-900" x-text="'Rp ' + (selectedProduct.price || 0).toLocaleString('id-ID')"></span>
+                </div>
+                <button @click="addToCart(selectedProduct); openDetail = false" class="mt-8 w-full bg-[#7D3C1A] text-white py-4 rounded-2xl font-bold hover:bg-[#5D2C13]">
+                    Tambah ke Keranjang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div x-show="openCart" class="fixed inset-0 z-[150]" style="display: none;" x-cloak>
+      <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" @click="openCart = false"></div>
+      <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white p-8 flex flex-col shadow-2xl" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full">
+        
+        <div class="flex justify-between items-center border-b pb-6">
+            <h3 class="text-xl font-black">Keranjang Anda</h3>
+            <button @click="openCart = false" class="text-slate-400 hover:text-red-500 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto py-6">
+            <template x-for="(item, index) in cart" :key="item.id">
+                <div class="flex gap-4 mb-6 pb-6 border-b">
+                    <div class="h-20 w-20 rounded-2xl overflow-hidden border">
+                        <img :src="item.img" class="h-full w-full object-cover">
+                    </div>
+                    <div class="flex-1">
+                        <h5 class="font-bold text-sm" x-text="item.name"></h5>
+                        <p class="text-[#7D3C1A] font-black text-sm" x-text="'Rp ' + (item.price * item.qty).toLocaleString('id-ID')"></p>
+                        <div class="flex items-center gap-3 mt-3">
+                            <button @click="item.qty > 1 ? item.qty-- : cart.splice(index, 1)" class="w-8 h-8 border rounded-lg">-</button>
+                            <span x-text="item.qty"></span>
+                            <button @click="item.qty++" class="w-8 h-8 border rounded-lg">+</button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <div class="pt-6 border-t">
+            <div class="grid grid-cols-1 gap-4 mb-6">
+              <div>
+                <label class="text-[10px] font-bold text-stone-400 uppercase block mb-2">Nama Pembeli</label>
+                <input type="text" x-model="customerName" placeholder="Nama Anda..." class="w-full p-4 bg-stone-50 border rounded-2xl outline-none focus:ring-2 focus:ring-[#7D3C1A]">
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-stone-400 uppercase block mb-2">Tanggal Transaksi</label>
+                <input type="date" x-model="transactionDate" class="w-full p-4 bg-stone-50 border rounded-2xl outline-none focus:ring-2 focus:ring-[#7D3C1A]">
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-xs font-bold uppercase">Total</span>
+                <span class="text-2xl font-black text-[#7D3C1A]" x-text="'Rp ' + total.toLocaleString('id-ID')"></span>
+            </div>
+            <button @click="checkout()" class="w-full bg-[#7D3C1A] text-white py-5 rounded-2xl font-bold text-lg hover:bg-[#5D2C13]">Selesaikan Pesanan</button>
+        </div>
+      </div>
+    </div>
+  </main>
 </FrontEnd>

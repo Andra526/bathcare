@@ -1,7 +1,184 @@
 ---
 import FrontEnd from "../layouts/FrontEnd.astro";
+
+// Konfigurasi WhatsApp
+const waNumber = "6287740297720"; 
+const waMessage = encodeURIComponent("Halo Admin GenexMart, saya ingin bertanya mengenai produk, legalitas, atau standar kebersihan.");
+const waLink = `https://wa.me/${waNumber}?text=${waMessage}`;
 ---
 
 <FrontEnd>
-  <h1>Halaman Index</h1>
+  <section
+    class="relative min-h-screen flex items-center px-8 lg:px-16 overflow-hidden"
+    style="background-image: url('https://png.pngtree.com/thumb_back/fh260/background/20230704/pngtree-modern-loft-bathroom-interior-with-white-table-top-for-montaging-your-image_3742886.jpg'); background-size: cover; background-position: center;"
+  >
+    <div class="absolute inset-0 bg-gray-900/60 backdrop-blur-[2px]"></div>
+    <div class="relative z-10 max-w-2xl animate-fade-slide">
+      <span class="inline-block px-4 py-1 bg-teal-500/20 border border-teal-400/50 text-teal-300 rounded-full text-sm font-medium mb-6 uppercase tracking-widest">
+        Higienis & Terpercaya 2026
+      </span>
+      <h1 class="text-6xl lg:text-7xl font-extrabold text-white leading-tight drop-shadow-2xl">
+        Kualitas <br /> <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-400">Tanpa Kompromi</span>
+      </h1>
+      <p class="text-gray-300 mt-6 text-lg leading-relaxed animate-fade-delay max-w-xl">
+        Kami memastikan setiap produk melalui proses sterilisasi ketat dan memiliki sertifikasi resmi.
+      </p>
+      <div class="flex flex-wrap gap-4 mt-10">
+        <a href="/Product" class="px-10 py-4 bg-teal-600 text-white font-bold rounded-full shadow-lg hover:bg-teal-500 hover:scale-105 transition-all duration-300">Masuk Ke Produk</a>
+        <a href="#kebersihan" class="px-10 py-4 bg-white/10 text-white font-bold rounded-full backdrop-blur-md border border-white/20 hover:bg-white/20 transition-all">Standar Kebersihan</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="kebersihan" class="py-32 bg-slate-50 relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-64 h-64 bg-teal-100 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2"></div>
+    
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+      <div class="text-center mb-20">
+        <h2 class="text-5xl font-black text-gray-900 mb-4 tracking-tight">Jaminan Kebersihan</h2>
+        <div class="h-1.5 w-24 bg-teal-500 mx-auto rounded-full"></div>
+        <p class="text-gray-500 mt-6 text-lg max-w-2xl mx-auto">Proses distribusi kami memenuhi standar kebersihan internasional untuk memastikan keamanan keluarga Anda.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="group p-8 bg-white rounded-3xl shadow-sm hover:shadow-2xl hover:-translate-y-4 transition-all duration-500 border border-gray-100">
+          <div class="w-20 h-20 bg-teal-100 text-teal-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-teal-600 group-hover:text-white group-hover:rotate-[360deg] transition-all duration-700">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <h4 class="font-bold text-xl text-gray-800 mb-3">Sterilisasi Produk</h4>
+          <p class="text-sm text-gray-500 leading-relaxed">Disinfeksi menyeluruh sebelum barang masuk ke tahap pengemasan akhir.</p>
+        </div>
+
+        <div class="group p-8 bg-white rounded-3xl shadow-sm hover:shadow-2xl hover:-translate-y-4 transition-all duration-500 border border-gray-100">
+          <div class="w-20 h-20 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-blue-600 group-hover:text-white group-hover:rotate-[360deg] transition-all duration-700">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          </div>
+          <h4 class="font-bold text-xl text-gray-800 mb-3">Double Packaging</h4>
+          <p class="text-sm text-gray-500 leading-relaxed">Segel ganda untuk memastikan produk tetap steril hingga ke tangan Anda.</p>
+        </div>
+
+        <div class="group p-8 bg-white rounded-3xl shadow-sm hover:shadow-2xl hover:-translate-y-4 transition-all duration-500 border border-gray-100">
+          <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-emerald-600 group-hover:text-white group-hover:rotate-[360deg] transition-all duration-700">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          </div>
+          <h4 class="font-bold text-xl text-gray-800 mb-3">Gudang Higienis</h4>
+          <p class="text-sm text-gray-500 leading-relaxed">Lingkungan penyimpanan dengan filter udara HEPA dan kontrol kelembaban.</p>
+        </div>
+
+        <div class="group p-8 bg-white rounded-3xl shadow-sm hover:shadow-2xl hover:-translate-y-4 transition-all duration-500 border border-gray-100">
+          <div class="w-20 h-20 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-purple-600 group-hover:text-white group-hover:rotate-[360deg] transition-all duration-700">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          </div>
+          <h4 class="font-bold text-xl text-gray-800 mb-3">Handled with Care</h4>
+          <p class="text-sm text-gray-500 leading-relaxed">Tim profesional yang terlatih dengan protokol kebersihan medis.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="legalitas" class="py-32 bg-white relative">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="mb-20 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="max-w-xl">
+            <h2 class="text-6xl font-black text-gray-900 uppercase leading-none italic opacity-10 absolute -mt-10 select-none">OFFICIAL</h2>
+            <h2 class="text-5xl font-black text-gray-900 tracking-tight leading-none uppercase relative">Legalitas Resmi</h2>
+            <p class="text-teal-600 font-bold mt-4 uppercase tracking-[0.3em] text-sm flex items-center gap-2">
+                <span class="w-8 h-0.5 bg-teal-600"></span> Certified & Licensed
+            </p>
+        </div>
+        <p class="text-gray-500 text-lg max-w-md">Terdaftar secara sah untuk menjamin ketenangan pikiran Anda saat berbelanja.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div class="relative group p-1 bg-gradient-to-b from-teal-400 to-transparent rounded-[2.6rem]">
+            <div class="bg-white p-10 rounded-[2.5rem] h-full group-hover:bg-teal-50/50 transition-colors">
+                <div class="text-4xl mb-6"></div>
+                <h3 class="text-2xl font-black text-gray-900 mb-4">Izin BPOM RI</h3>
+                <p class="text-gray-500 leading-relaxed mb-8">Produk kami telah lolos uji klinis dan bebas dari zat berbahaya bagi kesehatan.</p>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 bg-teal-500 rounded-full animate-pulse"></span>
+                    <span class="text-xs font-bold text-teal-700 tracking-widest">TERVERIFIKASI</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="relative group p-1 bg-gradient-to-b from-blue-400 to-transparent rounded-[2.6rem]">
+            <div class="bg-white p-10 rounded-[2.5rem] h-full group-hover:bg-blue-50/50 transition-colors">
+                <div class="text-4xl mb-6"></div>
+                <h3 class="text-2xl font-black text-gray-900 mb-4">Sertifikasi Halal</h3>
+                <p class="text-gray-500 leading-relaxed mb-8">Memastikan seluruh bahan baku dan proses produksi memenuhi standar syariat.</p>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></span>
+                    <span class="text-xs font-bold text-blue-700 tracking-widest">RESMI MUI</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="relative group p-1 bg-gradient-to-b from-emerald-400 to-transparent rounded-[2.6rem]">
+            <div class="bg-white p-10 rounded-[2.5rem] h-full group-hover:bg-emerald-50/50 transition-colors">
+                <div class="text-4xl mb-6"></div>
+                <h3 class="text-2xl font-black text-gray-900 mb-4">Izin Kemenkes</h3>
+                <p class="text-gray-500 leading-relaxed mb-8">Seluruh alat kesehatan rumah tangga memiliki nomor registrasi aktif Kemenkes RI.</p>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></span>
+                    <span class="text-xs font-bold text-emerald-700 tracking-widest">REGULATED</span>
+                </div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-24 px-6 bg-[#FDFBF9]">
+    <div class="max-w-7xl mx-auto bg-slate-900 rounded-[3.5rem] p-12 lg:p-24 relative overflow-hidden shadow-[0_20px_50px_rgba(13,148,136,0.3)]">
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-teal-500/20 rounded-full -translate-y-1/2 translate-x-1/2 blur-[100px] animate-pulse"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/10 rounded-full translate-y-1/2 -translate-x-1/2 blur-[80px]"></div>
+        
+        <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-16">
+            <div class="text-center lg:text-left max-w-2xl">
+                <h2 class="text-4xl lg:text-6xl font-bold text-white leading-[1.1]">Keamanan Anda Adalah <br> <span class="text-teal-400 underline decoration-teal-500/30">Komitmen Kami</span></h2>
+                <p class="text-slate-400 mt-8 text-lg">Punya pertanyaan seputar keamanan produk? Tim kepatuhan kami siap menjawab keraguan Anda 24/7.</p>
+            </div>
+            <div class="flex flex-col items-center gap-6">
+                <a 
+                  href={waLink} 
+                  target="_blank" 
+                  class="group relative flex items-center gap-4 px-12 py-6 bg-white text-teal-900 font-black rounded-2xl hover:bg-teal-400 hover:text-white transition-all duration-500 shadow-[0_10px_30px_rgba(255,255,255,0.2)] hover:-translate-y-2"
+                >
+                  <svg class="w-8 h-8 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766 0-3.18-2.587-5.766-5.764-5.766zm3.392 8.157c-.145.412-.84.811-1.153.86-.312.05-.61.085-1.748-.361-1.455-.572-2.388-2.043-2.46-2.143-.073-.1-.582-.773-.582-1.474 0-.7.363-1.045.492-1.187.13-.141.282-.177.375-.177h.268c.086 0 .201-.033.307.223.107.256.366.89.398.954.032.064.053.138.01.223-.042.085-.064.138-.128.213-.063.074-.133.166-.19.223-.064.064-.13.134-.056.262.073.127.327.539.701.872.48.428.885.56 1.055.645.17.085.27.071.37-.043.1-.113.426-.496.54-.666.114-.17.227-.142.383-.085.156.057.994.469 1.164.554.17.085.284.128.327.2.042.071.042.412-.103.824z"/>
+                  </svg>
+                  <span>HUBUNGI ADMIN</span>
+                </a>
+                <p class="text-teal-500/50 text-xs font-bold tracking-widest uppercase">Respon cepat dalam 5 menit</p>
+            </div>
+        </div>
+    </div>
+  </section>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* Keyframes Baru */
+    @keyframes bounce-x {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(10px); }
+    }
+
+    .animate-bounce-x { animation: bounce-x 1s infinite; }
+
+    /* Efek Smooth Scroll */
+    html { scroll-behavior: smooth; }
+
+    /* Animasi Entry (Sederhana tanpa JS) */
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Utilitas tambahan */
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+  </style>
 </FrontEnd>

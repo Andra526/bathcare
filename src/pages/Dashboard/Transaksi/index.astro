@@ -1,0 +1,133 @@
+---
+import DashboardLayout from "../../../layouts/Dashboard.astro";
+
+// 1. Ambil data dari Backend (Server Side)
+let salesFromDB = [];
+try {
+  const response = await fetch('http://localhost:3000/sales/dashboard');
+  const result = await response.json();
+  salesFromDB = result.dataTransaksi || [];
+} catch (e) {
+  console.log("Backend belum nyala, menampilkan data kosong");
+}
+
+// 2. Helper untuk format (Server Side)
+const formatRupiah = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num).replace(/\u00A0/g, ' ');
+---
+
+<DashboardLayout title="Data Transaksi Database">
+  <main class="p-8 bg-slate-100 min-h-screen">
+    <div class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-black text-slate-800 tracking-tight italic">
+        DETAIL TRANSAKSI PENJUALAN
+      </h1>
+      
+      <div class="flex gap-3">
+        <button 
+          id="btn-delete-local" 
+          class="bg-red-50 text-red-600 px-5 py-2 rounded-xl text-xs font-bold hover:bg-red-600 hover:text-white transition-all duration-300 border border-red-100 shadow-sm"
+          style="display: none;"
+        >
+          HAPUS RIWAYAT SIMULASI
+        </button>
+
+        <button 
+          onclick="window.location.reload()" 
+          class="bg-blue-600 text-white px-5 py-2 rounded-xl text-xs font-bold hover:bg-blue-700 shadow-lg transition-all"
+        >
+          REFRESH HALAMAN
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden border border-slate-200">
+      <table class="w-full text-left">
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr class="text-[11px] font-black text-slate-400 uppercase tracking-widest">
+            <th class="p-5 text-center">WAKTU</th>
+            <th class="p-5">PEMBELI</th>
+            <th class="p-5">PRODUK</th>
+            <th class="p-5 text-center">QTY</th>
+            <th class="p-5 text-right font-bold text-slate-800">TOTAL NOMINAL</th>
+          </tr>
+        </thead>
+        <tbody id="transaction-table-body" class="divide-y divide-slate-100">
+          {salesFromDB.map((item) => (
+            <tr class="hover:bg-slate-50/80 transition-colors db-data">
+              <td class="p-5 text-center">
+                <span class="text-[10px] font-mono text-slate-500">{item.WAKTU}</span>
+              </td>
+              <td class="p-5">
+                <div class="flex flex-col">
+                  <span class="text-sm font-bold text-slate-800">{item.CUST_NAME}</span>
+                  <span class="text-[9px] font-mono text-blue-500">ID: #{item.ORDER_ID}</span>
+                </div>
+              </td>
+              <td class="p-5">
+                <span class="text-sm font-medium text-slate-600">{item.PRODUCT_NAME}</span>
+              </td>
+              <td class="p-5 text-center">
+                <span class="px-2 py-1 bg-slate-100 rounded text-xs font-black text-slate-700">{item.QTY} pcs</span>
+              </td>
+              <td class="p-5 text-right">
+                <span class="text-sm font-black text-emerald-600">{formatRupiah(item.TOTAL_HARGA)}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</DashboardLayout>
+
+<script>
+  function loadLocalTransactions() {
+    const tableBody = document.getElementById('transaction-table-body');
+    const btnDelete = document.getElementById('btn-delete-local');
+    const localData = JSON.parse(localStorage.getItem('sales_data') || '[]');
+
+    // Tampilkan tombol hapus hanya jika ada data simulasi
+    if (localData.length > 0) {
+      btnDelete.style.display = 'block';
+    }
+
+    localData.forEach(item => {
+      const row = document.createElement('tr');
+      // Warna orange muda untuk membedakan data simulasi/baru
+      row.className = "hover:bg-orange-50 transition-colors bg-orange-50/40"; 
+      
+      row.innerHTML = `
+        <td class="p-5 text-center">
+          <span class="text-[10px] font-mono text-orange-600 font-bold uppercase tracking-tighter">Baru: ${item.timestamp || item.date}</span>
+        </td>
+        <td class="p-5">
+          <div class="flex flex-col">
+            <span class="text-sm font-bold text-slate-800">${item.buyer}</span>
+            <span class="text-[9px] font-mono text-blue-500">ID: ${item.trxId}</span>
+          </div>
+        </td>
+        <td class="p-5">
+          <span class="text-sm font-medium text-slate-600">${item.name}</span>
+        </td>
+        <td class="p-5 text-center">
+          <span class="px-2 py-1 bg-orange-100 rounded text-xs font-black text-orange-700">${item.qty} pcs</span>
+        </td>
+        <td class="p-5 text-right">
+          <span class="text-sm font-black text-emerald-600">Rp ${(item.subtotal || 0).toLocaleString('id-ID')}</span>
+        </td>
+      `;
+      // Sisipkan di baris paling atas
+      tableBody.insertBefore(row, tableBody.firstChild);
+    });
+
+    // Event Listener untuk tombol hapus
+    btnDelete.addEventListener('click', () => {
+      if (confirm('Apakah Anda yakin ingin menghapus semua riwayat transaksi simulasi? Data database utama tidak akan terhapus.')) {
+        localStorage.removeItem('sales_data');
+        window.location.reload();
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', loadLocalTransactions);
+</script>

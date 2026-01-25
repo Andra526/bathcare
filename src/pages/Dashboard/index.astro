@@ -1,7 +1,215 @@
 ---
 import Dashboard from "../../layouts/Dashboard.astro";
+
+let allCustomers = [];
+let total = 0;
+let tegalCustomers = 0;
+
+try {
+  // Fetch data dari backend
+  const res = await fetch("http://localhost:3000/Customers");
+  if (res.ok) {
+    allCustomers = await res.json();
+    
+    // Statistik berdasarkan data nyata
+    total = allCustomers.length;
+    tegalCustomers = allCustomers.filter((c: any) => 
+      c.ADDRESS && c.ADDRESS.toLowerCase().includes("tegal")
+    ).length;
+  }
+} catch (error) {
+  console.error("Gagal memuat data pelanggan:", error);
+}
+
+// Urutkan dari yang terbaru (berdasarkan ID terbesar)
+const displayCustomers = [...allCustomers].sort((a, b) => b.CUST_ID - a.CUST_ID);
+
+// Fungsi inisial yang aman jika nama kosong
+const getInitials = (name: string) => {
+  if (!name) return "??";
+  return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+}
 ---
 
 <Dashboard>
-  <h1>Welcome to Dashboard</h1>
+  <div class="dashboard-wrapper">
+    <header class="page-header">
+      <div class="header-content">
+        <h1 class="title">Database Pelanggan</h1>
+        <p class="subtitle">Mengelola {total} anggota aktif</p>
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+        <div>
+          <span class="stat-label">Total Pelanggan</span>
+          <span class="stat-value">{total}</span>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        </div>
+        <div>
+          <span class="stat-label">Domisili Tegal</span>
+          <span class="stat-value">{tegalCustomers}</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple">
+           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </div>
+        <div>
+          <span class="stat-label">Status Database</span>
+          <span class="stat-value text-success">Aktif</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-card">
+      <div class="card-header">
+        <h2>Daftar Anggota</h2>
+      </div>
+      
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>PELANGGAN</th>
+              <th>KONTAK</th>
+              <th>GENDER</th>
+              <th>ALAMAT</th>
+              <th class="text-right">AKSI</th>
+            </tr>
+          </thead>
+          <tbody>
+            {displayCustomers.map((c: any) => (
+              <tr id={`row-${c.CUST_ID}`}>
+                <td>
+                  <div class="user-info">
+                    <div class="avatar">{getInitials(c.CUST_NAME || c.USERNAME)}</div>
+                    <div>
+                      <div class="name">{c.CUST_NAME || c.USERNAME}</div>
+                      <div class="id">#{c.CUST_ID || c.USER_ID}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="email">{c.EMAIL}</div>
+                  <div class="contact-num" style="font-size: 0.75rem; color: #94a3b8;">{c.CONTACT_NUMBER}</div>
+                </td>
+                <td>
+                  <span class={`badge ${c.GENDER_ID === 'L' ? 'male' : 'female'}`}>
+                    {c.GENDER_ID === 'L' ? 'Laki-laki' : 'Perempuan'}
+                  </span>
+                </td>
+                <td>
+                  <p class="address" title={c.ADDRESS}>{c.ADDRESS || '-'}</p>
+                </td>
+                <td class="text-right">
+                  <button 
+                    class="btn-delete" 
+                    data-id={c.CUST_ID || c.USER_ID} 
+                    data-name={c.CUST_NAME || c.USERNAME}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    Hapus
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </Dashboard>
+
+<script is:inline>
+  // Logika Client-side dengan fetch DELETE
+  document.addEventListener('click', async (e) => {
+    const target = e.target.closest('.btn-delete');
+    if (!target) return;
+
+    const id = target.getAttribute('data-id');
+    const name = target.getAttribute('data-name');
+    
+    if (confirm(`Hapus pelanggan ${name}?`)) {
+      try {
+        const response = await fetch(`http://localhost:3000/Customers/${id}`, {
+          method: 'DELETE',
+        });
+
+        if (response.ok) {
+          // Hapus baris tanpa reload untuk UX yang lebih baik
+          const row = document.getElementById(`row-${id}`);
+          if (row) row.remove();
+          alert('Data berhasil dihapus');
+        } else {
+          alert('Gagal menghapus data dari server');
+        }
+      } catch (error) {
+        alert('Kesalahan jaringan');
+      }
+    }
+  });
+</script>
+
+<style>
+  /* ... (Style sebelumnya tetap sama, tambahkan/ubah bagian ini) ... */
+
+  .btn-delete {
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .btn-delete:hover {
+    background: #fecaca;
+    color: #b91c1c;
+  }
+
+  /* (Sisanya sama seperti style lama Anda) */
+  .dashboard-wrapper { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; font-family: 'Inter', sans-serif; color: #334155; }
+  .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+  .title { font-size: 1.875rem; font-weight: 800; color: #0f172a; margin: 0; }
+  .subtitle { color: #64748b; margin-top: 0.25rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; }
+  .stat-card { background: white; padding: 1.5rem; border-radius: 1rem; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 1rem; }
+  .stat-icon { width: 48px; height: 48px; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; }
+  .blue { background: #eff6ff; color: #2563eb; }
+  .green { background: #f0fdf4; color: #16a34a; }
+  .purple { background: #faf5ff; color: #9333ea; }
+  .stat-label { display: block; font-size: 0.875rem; color: #64748b; font-weight: 500; }
+  .stat-value { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+  .main-card { background: white; border-radius: 1rem; border: 1px solid #e2e8f0; overflow: hidden; }
+  .card-header { padding: 1.5rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+  .table-container { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f8fafc; padding: 1rem 1.5rem; text-align: left; font-size: 0.75rem; text-transform: uppercase; color: #64748b; }
+  td { padding: 1rem 1.5rem; border-bottom: 1px solid #f1f5f9; }
+  .user-info { display: flex; align-items: center; gap: 1rem; }
+  .avatar { width: 40px; height: 40px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .name { font-weight: 600; color: #0f172a; }
+  .id { font-size: 0.75rem; color: #94a3b8; }
+  .badge { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+  .male { background: #e0f2fe; color: #0369a1; }
+  .female { background: #fce7f3; color: #be185d; }
+  .text-right { text-align: right; }
+  .text-success { color: #16a34a; }
+</style>

@@ -1,137 +1,106 @@
 ---
 import "../styles/Global.css";
+
+// Logic untuk mendeteksi halaman aktif
+const pathname = Astro.url.pathname;
+
+const menuItems = [
+  { name: "Beranda", href: "/Dashboard/tampilan/Beranda", iconPath: "M12.707 2.293l9 9c.63 .63 .184 1.707 -.707 1.707h-1v6a3 3 0 0 1 -3 3h-1v-7a3 3 0 0 0 -2.824 -2.995l-.176 -.005h-2a3 3 0 0 0 -3 3v7h-1a3 3 0 0 1 -3 -3v-6h-1c-.89 0 -1.337 -1.077 -.707 -1.707l9 -9a1 1 0 0 1 1.414 0m.293 11.707a1 1 0 0 1 1 1v7h-4v-7a1 1 0 0 1 .883 -.993l.117 -.007z" },
+  { name: "Customers", href: "/Dashboard", iconPath: "M12 2a5 5 0 1 1 -5 5l.005 -.217a5 5 0 0 1 4.995 -4.783z M14 14a5 5 0 0 1 5 5v1a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-1a5 5 0 0 1 5 -5h4z" },
+  { name: "Products", href: "/Dashboard/products", iconPath: "M6 2a1 1 0 0 1 .993 .883l.007 .117v1.068l13.071 .935a1 1 0 0 1 .929 1.024l-.01 .114l-1 7a1 1 0 0 1 -.877 .853l-.113 .006h-12v2h10a3 3 0 1 1 -2.995 3.176l-.005 -.176l.005 -.176c.017 -.288 .074 -.564 .166 -.824h-5.342a3 3 0 1 1 -5.824 1.176l-.005 -.176l.005 -.176a3.002 3.002 0 0 1 1.995 -2.654v-12.17h-1a1 1 0 0 1 -.993 -.883l-.007 -.117a1 1 0 0 1 .883 -.993l.117 -.007h2z" },
+  { name: "Categories", href: "/Dashboard/categories", iconPath: "M10 3h-6a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1 -1v-6a1 1 0 0 0 -1 -1z M20 3h-6a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1 -1v-6a1 1 0 0 0 -1 -1z M10 13h-6a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1 -1v-6a1 1 0 0 0 -1 -1z M17 13a4 4 0 1 1 -3.995 4.2l-.005 -.2l.005 -.2a4 4 0 0 1 3.995 -3.8z" },
+  { name: "Transaksi", href: "/Dashboard/Transaksi", iconPath: "M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12 M20 12v4h-4a2 2 0 0 1 0 -4h4z" },
+  { name: "Cashiers", href: "/Dashboard/cashiers", iconPath: "M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2 M16 3.13a4 4 0 0 1 0 7.75 M21 21v-2a4 4 0 0 0 -3 -3.85" }
+];
 ---
 
 <!doctype html>
-<html>
+<html lang="id">
   <head>
-    <title>Dashboard</title>
+    <meta charset="UTF-8" /> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   </head>
 
   <body>
-    <header></header>
-    <aside>
-      <nav>
-        <a
-          href="/Dashboard"
-          class="flex items-center gap-2 p-2 rounded-md transition hover:bg-red-300 hover:translate-x-1"
-          ><svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            class="icon icon-tabler icons-tabler-filled icon-tabler-home"
-            ><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path
-              d="M12.707 2.293l9 9c.63 .63 .184 1.707 -.707 1.707h-1v6a3 3 0 0 1 -3 3h-1v-7a3 3 0 0 0 -2.824 -2.995l-.176 -.005h-2a3 3 0 0 0 -3 3v7h-1a3 3 0 0 1 -3 -3v-6h-1c-.89 0 -1.337 -1.077 -.707 -1.707l9 -9a1 1 0 0 1 1.414 0m.293 11.707a1 1 0 0 1 1 1v7h-4v-7a1 1 0 0 1 .883 -.993l.117 -.007z"
-            ></path></svg
-          >
-          dashboard
-        </a><br />
+    <div class="dashboard-container">
+      <aside class="sidebar">
+        <div class="brand-section">
+          <span class="brand-text">GENEXMART</span>
+          <span class="brand-sub">v1.0</span>
+        </div>
 
-        <a
-          href="/Dashboard/products"
-          class="flex items-center gap-2 p-2 rounded-md transition hover:bg-red-300 hover:translate-x-1"
-          ><svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            class="icon icon-tabler icons-tabler-filled icon-tabler-shopping-cart"
-            ><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path
-              d="M6 2a1 1 0 0 1 .993 .883l.007 .117v1.068l13.071 .935a1 1 0 0 1 .929 1.024l-.01 .114l-1 7a1 1 0 0 1 -.877 .853l-.113 .006h-12v2h10a3 3 0 1 1 -2.995 3.176l-.005 -.176l.005 -.176c.017 -.288 .074 -.564 .166 -.824h-5.342a3 3 0 1 1 -5.824 1.176l-.005 -.176l.005 -.176a3.002 3.002 0 0 1 1.995 -2.654v-12.17h-1a1 1 0 0 1 -.993 -.883l-.007 -.117a1 1 0 0 1 .883 -.993l.117 -.007h2zm0 16a1 1 0 1 0 0 2a1 1 0 0 0 0 -2zm11 0a1 1 0 1 0 0 2a1 1 0 0 0 0 -2z"
-            ></path></svg
-          >
-          products
-        </a><br />
+        <nav class="nav-menu">
+          {menuItems.map((item) => (
+            <a 
+              href={item.href} 
+              class={`nav-item ${pathname === item.href ? 'active' : ''}`}
+            >
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d={item.iconPath}></path>
+              </svg>
+              <span>{item.name}</span>
+            </a>
+          ))}
+        </nav>
+        
+        <div class="sidebar-footer">
+          <p>© 2024 GenexMart System</p>
+        </div>
+      </aside>
 
-        <a
-          href="/Dashboard/categories"
-          class="flex items-center gap-2 p-2 rounded-md transition hover:bg-red-300 hover:translate-x-1"
-          ><svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            class="icon icon-tabler icons-tabler-filled icon-tabler-category"
-            ><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path
-              d="M10 3h-6a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1 -1v-6a1 1 0 0 0 -1 -1z"
-            ></path><path
-              d="M20 3h-6a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1 -1v-6a1 1 0 0 0 -1 -1z"
-            ></path><path
-              d="M10 13h-6a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1 -1v-6a1 1 0 0 0 -1 -1z"
-            ></path><path
-              d="M17 13a4 4 0 1 1 -3.995 4.2l-.005 -.2l.005 -.2a4 4 0 0 1 3.995 -3.8z"
-            ></path></svg
-          >
-          categories
-        </a><br />
-
-        <a
-          href="/Dashboard/customers"
-          class="flex items-center gap-2 p-2 rounded-md transition hover:bg-red-300 hover:translate-x-1"
-          ><svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            class="icon icon-tabler icons-tabler-filled icon-tabler-user"
-            ><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path
-              d="M12 2a5 5 0 1 1 -5 5l.005 -.217a5 5 0 0 1 4.995 -4.783z"
-            ></path><path
-              d="M14 14a5 5 0 0 1 5 5v1a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-1a5 5 0 0 1 5 -5h4z"
-            ></path></svg
-          >
-          customers
-        </a><br />
-      </nav>
-    </aside>
-
-    <main>
-      <slot />
-    </main>
-
-    <footer></footer>
+      <main class="content-area">
+        <div class="scroll-container">
+          <slot />
+        </div>
+      </main>
+    </div>
   </body>
 </html>
 
 <style>
+  /* CSS tetap sama seperti kode kamu sebelumnya */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    display: grid;
-    grid-template-areas:
-      "header header"
-      "aside main"
-      "footer footer";
-    grid-template-columns: 250px 1fr;
-    grid-template-rows: auto 1fr auto;
     height: 100vh;
+    overflow: hidden;
+    background-color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', sans-serif;
   }
-
-  header {
-    grid-area: header;
-    background-color: #f5f5f5;
-    padding: 1rem;
-    border-bottom: 1px solid #ddd;
+  .dashboard-container { display: flex; height: 100vh; width: 100%; }
+  .sidebar {
+    width: 260px;
+    background-color: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
   }
-
-  aside {
-    grid-area: aside;
-    background-color: #ddd;
-    padding: 1rem;
+  .brand-section { padding: 2.5rem 1.5rem; display: flex; flex-direction: column; }
+  .brand-text { font-size: 1.4rem; font-weight: 800; color: #0f172a; letter-spacing: -1px; }
+  .brand-sub { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; opacity: 0.6; }
+  .nav-menu { flex: 1; padding: 0 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   }
-
-  main {
-    grid-area: main;
-    padding: 1rem;
+  .nav-item:hover { background-color: #f1f5f9; color: #3b82f6; transform: translateX(4px); }
+  .nav-item.active {
+    background-color: #3b82f6;
+    color: #ffffff;
+    box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.25);
   }
-
-  footer {
-    grid-area: footer;
-    background-color: #ddd;
-    padding: 1rem;
-    text-align: center;
-  }
+  .nav-icon { width: 20px; height: 20px; flex-shrink: 0; }
+  .sidebar-footer { padding: 1.5rem; font-size: 10px; color: #cbd5e1; text-align: center; border-top: 1px solid #f1f5f9; }
+  .content-area { flex: 1; overflow: hidden; background-color: #f1f5f9; }
+  .scroll-container { height: 100%; width: 100%; overflow-y: auto; padding: 2rem; }
 </style>

@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+const title = "BATHCARE - Premium Beauty";
 ---
 
 <!doctype html>
@@ -11,19 +12,29 @@ import "../styles/global.css";
   <body>
     <header class="h-16 shadow">
       <div
-        class="container mx-auto flex justify-between items-center h-full py-4"
+        class="container mx-auto flex justify-between items-center h-full py-4 bg-slate-900 px-6 text-white"
       >
         <div>
-          <h3>Logo</h3>
+          <a href="/" class="text-2xl font-bold bg-blend-color-dodge">{title}</a>
         </div>
 
-        <div>
-          <nav class="flex gap-6">
-            <a href="/">Home</a> |
-            <a href="/Product">Product</a> |
-            <a href="/Blogs">Blogs</a> |
-            <a href="/Login">Login</a>
+        <div class="flex items-center gap-6">
+          <nav class="flex gap-6 items-center">
+            <a href="/" class="hover:text-gray-300">Home</a>
+            <span class="text-gray-500">|</span>
+            <a href="/Product" class="hover:text-gray-300">Product</a>
+            <span class="text-gray-500">|</span>
+            <a href="/Blogs" class="hover:text-gray-300">Blogs</a>
+            <span class="text-gray-500">|</span>
           </nav>
+
+          <div class="flex items-center border-l border-gray-700 pl-6">
+            <a href="/Profile" class="w-10 h-10 rounded-full bg-slate-700 border-2 border-slate-500 flex items-center justify-center overflow-hidden hover:scale-105 transition-transform">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              </a>
+          </div>
         </div>
       </div>
     </header>
@@ -33,7 +44,7 @@ import "../styles/global.css";
     </main>
 
     <footer class="h-16 border-t border-gray-100 py-4">
-      <div class="container mx-auto fleex justify-center text-center">
+      <div class="container mx-auto flex justify-center text-center">
         <p>2024 &copy; FrontEnd Layout</p>
       </div>
     </footer>

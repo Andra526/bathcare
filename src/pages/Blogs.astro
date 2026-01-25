@@ -1,7 +1,117 @@
 ---
 import FrontEnd from "../layouts/FrontEnd.astro";
+
+const posts = [
+  {
+    title: "Manfaat Shower Head Berfilter untuk Kulit Sensitif",
+    excerpt: "Sering merasa kulit kering setelah mandi? Bisa jadi air keran Anda mengandung kaporit tinggi. Temukan solusinya di sini...",
+    category: "Edukasi",
+    date: "15 Jan 2026",
+    img: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?q=80&w=600&auto=format&fit=crop",
+    author: "Admin AquaPure"
+  },
+  {
+    title: "Beralih ke Sikat Gigi Bambu: Kecil Tapi Berdampak",
+    excerpt: "Kurangi limbah plastik dari kamar mandi Anda mulai hari ini dengan beralih ke peralatan mandi ramah lingkungan...",
+    category: "Eco-Tips",
+    date: "12 Jan 2026",
+    img: "https://images.unsplash.com/photo-1606103836293-0a063ee20566?q=80&w=600&auto=format&fit=crop",
+    author: "Green Living"
+  },
+  {
+    title: "Review: Sabun Artisan Organik vs Sabun Pabrikan",
+    excerpt: "Mana yang lebih lembut di kulit? Kami membedah kandungan pelembab alami pada sabun batang buatan tangan...",
+    category: "Review",
+    date: "10 Jan 2026",
+    img: "https://images.unsplash.com/photo-1600857062241-98e5dba7f214?q=80&w=600&auto=format&fit=crop",
+    author: "Bath Expert"
+  },
+  {
+    title: "Cara Menjaga Kelembapan Handuk Agar Tetap Lembut",
+    excerpt: "Jangan biarkan handuk Anda menjadi kasar dan berbau. Ikuti panduan mencuci dan menjemur yang benar...",
+    category: "Tips",
+    date: "05 Jan 2026",
+    img: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=600&auto=format&fit=crop",
+    author: "Home Care"
+  }
+];
 ---
 
 <FrontEnd>
-  <h1>Halaman Blogs</h1>
+  <main class="bg-[#f4faff] min-h-screen py-16 px-6">
+    <div class="max-w-4xl mx-auto text-center mb-16">
+      <span class="text-cyan-700 font-bold tracking-[0.2em] uppercase text-sm">wellcome</span>
+      <h1 class="text-4xl md:text-5xl font-black text-gray-900 mt-4 mb-6">Inspirasi Mandi & Perawatan Diri</h1>
+      <p class="text-gray-500 text-lg leading-relaxed">
+        Tips ahli seputar perlengkapan mandi, panduan gaya hidup ramah lingkungan, dan rahasia relaksasi maksimal di rumah.
+      </p>
+    </div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-10">
+      {posts.map((post) => (
+        <article class="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-blue-50 flex flex-col md:flex-row">
+          <div class="md:w-2/5 overflow-hidden">
+            <img 
+              src={post.img} 
+              alt={post.title} 
+              class="h-64 md:h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+            />
+          </div>
+
+          <div class="p-8 md:w-3/5 flex flex-col justify-center">
+            <div class="flex items-center gap-3 mb-4">
+              <span class="bg-cyan-100 text-cyan-800 text-[10px] font-black px-3 py-1 rounded-full uppercase">
+                {post.category}
+              </span>
+              <span class="text-gray-400 text-xs">{post.date}</span>
+            </div>
+            
+            <h3 class="text-2xl font-bold text-gray-800 group-hover:text-cyan-700 transition-colors mb-4 leading-tight">
+              {post.title}
+            </h3>
+            
+            <p class="text-gray-500 text-sm leading-relaxed mb-6 line-clamp-2">
+              {post.excerpt}
+            </p>
+
+            <div class="flex items-center justify-between mt-auto">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-cyan-700 flex items-center justify-center text-white text-[10px] font-bold">
+                  {post.author[0]}
+                </div>
+                <span class="text-xs font-bold text-gray-700">{post.author}</span>
+              </div>
+              <span class="text-cyan-700 font-bold text-xs group-hover:translate-x-2 transition-transform">
+                Baca Selengkapnya →
+              </span>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="max-w-5xl mx-auto mt-24 bg-cyan-800 rounded-[3rem] p-12 text-center text-white shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
+        <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full -ml-12 -mb-12"></div>
+        
+        <h2 class="text-3xl font-bold mb-4">Mandi Lebih Berarti</h2>
+        <p class="text-cyan-100/80 mb-8 max-w-md mx-auto">Dapatkan panduan relaksasi dan info produk mandi terbaru langsung ke inbox Anda setiap minggu.</p>
+        <div class="flex flex-col md:flex-row gap-4 max-w-lg mx-auto">
+            <input type="email" placeholder="Alamat email Anda" class="bg-white/95 flex-1 px-6 py-4 rounded-2xl text-gray-900 outline-none">
+            <button class="bg-white text-cyan-900 px-8 py-4 rounded-2xl font-bold hover:bg-cyan-50 transition">Langganan</button>
+        </div>
+    </div>
+  </main>
 </FrontEnd>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+  body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
