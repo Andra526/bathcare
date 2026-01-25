@@ -4,7 +4,7 @@ import DashboardLayout from "../../../layouts/Dashboard.astro";
 // 1. AMBIL DATA DARI BACKEND
 let result = {};
 try {
-  const response = await fetch('http://localhost:3000/sales/dashboard');
+  const response = await fetch("http://localhost:3000/sales/dashboard");
   result = await response.json();
 } catch (err) {
   console.error("Gagal koneksi ke Backend:", err);
@@ -24,210 +24,377 @@ const q10 = (result.layananKasir || []).slice(0, 10);
 
 // 3. HELPER FORMAT
 const formatRupiah = (num) => {
-  return new Intl.NumberFormat('id-ID', { 
-    style: 'currency', 
-    currency: 'IDR', 
-    maximumFractionDigits: 0 
-  }).format(num).replace(/\u00A0/g, ' '); // Menghilangkan karakter Â
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  })
+    .format(num)
+    .replace(/\u00A0/g, " "); // Menghilangkan karakter Â
 };
 
-const convertBulan = (num) => ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"][num - 1] || num;
+const convertBulan = (num) =>
+  [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "Mei",
+    "Jun",
+    "Jul",
+    "Agu",
+    "Sep",
+    "Okt",
+    "Nov",
+    "Des",
+  ][num - 1] || num;
 ---
 
 <DashboardLayout title="Full Report 10 Query">
   <main class="p-8 bg-slate-100 min-h-screen space-y-8">
-    
     <header class="mb-10">
-      <h1 class="text-4xl font-black text-slate-800 tracking-tighter">DASHBOARD</h1>
+      <h1 class="text-4xl font-black text-slate-800 tracking-tighter">
+        DASHBOARD
+      </h1>
       <p class="text-slate-500 font-medium">Data Terintegrasi 10 Query MySQL</p>
     </header>
 
-    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <section
+      class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+    >
       <div class="p-5 border-b border-slate-100 font-bold text-slate-700">
         1. Produk paling banyak dibeli tahun lalu
       </div>
       <table class="w-full text-sm">
-        <thead class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase">
-          <tr><th class="p-4 text-left">NAMA PRODUK</th><th class="p-4 text-right">TOTAL QTY</th></tr>
+        <thead
+          class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase"
+        >
+          <tr
+            ><th class="p-4 text-left">NAMA PRODUK</th><th
+              class="p-4 text-right">TOTAL QTY</th
+            ></tr
+          >
         </thead>
         <tbody class="divide-y divide-slate-50">
-          {q1.map(item => (
-            <tr class="hover:bg-slate-50/80 transition-colors">
-              <td class="p-4 font-medium text-slate-600">{item.PRODUCT_NAME}</td>
-              <td class="p-4 text-right font-bold text-blue-600">{item.TOTAL_JUMLAH} Pcs</td>
-            </tr>
-          ))}
+          {
+            q1.map((item) => (
+              <tr class="hover:bg-slate-50/80 transition-colors">
+                <td class="p-4 font-medium text-slate-600">
+                  {item.PRODUCT_NAME}
+                </td>
+                <td class="p-4 text-right font-bold text-blue-600">
+                  {item.TOTAL_JUMLAH} Pcs
+                </td>
+              </tr>
+            ))
+          }
         </tbody>
       </table>
     </section>
 
-    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <section
+      class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+    >
       <div class="p-5 border-b border-slate-100 font-bold text-slate-700">
         2. Customer dengan frekuensi order terbanyak
       </div>
       <table class="w-full text-sm">
-        <thead class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase">
-          <tr><th class="p-4 text-left">NAMA CUSTOMER</th><th class="p-4 text-right">JUMLAH ORDER</th></tr>
+        <thead
+          class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase"
+        >
+          <tr
+            ><th class="p-4 text-left">NAMA CUSTOMER</th><th
+              class="p-4 text-right">JUMLAH ORDER</th
+            ></tr
+          >
         </thead>
         <tbody class="divide-y divide-slate-50">
-          {q2.map(item => (
-            <tr><td class="p-4 font-medium">{item.CUST_NAME}</td><td class="p-4 text-right font-bold text-emerald-600">{item.JUMLAH_ORDER}x Order</td></tr>
-          ))}
+          {
+            q2.map((item) => (
+              <tr>
+                <>
+                  <td class="p-4 font-medium">{item.CUST_NAME}</td>
+                  <td class="p-4 text-right font-bold text-emerald-600">
+                    {item.JUMLAH_ORDER}x Order
+                  </td>
+                </>
+              </tr>
+            ))
+          }
         </tbody>
       </table>
     </section>
 
-    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <section
+      class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+    >
       <div class="p-5 border-b border-slate-100 font-bold text-slate-700">
         3. Customer dengan nominal order terbesar
       </div>
       <table class="w-full text-sm">
-        <thead class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase">
-          <tr><th class="p-4 text-left">NAMA CUSTOMER</th><th class="p-4 text-right">TOTAL NOMINAL</th></tr>
+        <thead
+          class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase"
+        >
+          <tr
+            ><th class="p-4 text-left">NAMA CUSTOMER</th><th
+              class="p-4 text-right">TOTAL NOMINAL</th
+            ></tr
+          >
         </thead>
         <tbody class="divide-y divide-slate-50">
-          {q3.map(item => (
-            <tr><td class="p-4 font-medium">{item.CUST_NAME}</td><td class="p-4 text-right font-bold text-orange-500">{formatRupiah(item.TOTAL_NOMINAL)}</td></tr>
-          ))}
+          {
+            q3.map((item) => (
+              <tr>
+                <>
+                  <td class="p-4 font-medium">{item.CUST_NAME}</td>
+                  <td class="p-4 text-right font-bold text-orange-500">
+                    {formatRupiah(item.TOTAL_NOMINAL)}
+                  </td>
+                </>
+              </tr>
+            ))
+          }
         </tbody>
       </table>
     </section>
 
-    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <section
+      class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+    >
       <div class="p-5 border-b border-slate-100 font-bold text-slate-700">
         4. Customer dengan jumlah item produk paling banyak
       </div>
       <table class="w-full text-sm">
-        <thead class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase">
-          <tr><th class="p-4 text-left">NAMA CUSTOMER</th><th class="p-4 text-right">TOTAL ITEMS</th></tr>
+        <thead
+          class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase"
+        >
+          <tr
+            ><th class="p-4 text-left">NAMA CUSTOMER</th><th
+              class="p-4 text-right">TOTAL ITEMS</th
+            ></tr
+          >
         </thead>
         <tbody class="divide-y divide-slate-50">
-          {q4.map(item => (
-            <tr><td class="p-4 font-medium text-slate-600">{item.CUST_NAME}</td><td class="p-4 text-right font-bold text-orange-500">{item.TOTAL_ITEM} Pcs</td></tr>
-          ))}
+          {
+            q4.map((item) => (
+              <tr>
+                <>
+                  <td class="p-4 font-medium text-slate-600">
+                    {item.CUST_NAME}
+                  </td>
+                  <td class="p-4 text-right font-bold text-orange-500">
+                    {item.TOTAL_ITEM} Pcs
+                  </td>
+                </>
+              </tr>
+            ))
+          }
         </tbody>
       </table>
     </section>
 
-    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <section
+      class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+    >
       <div class="p-5 border-b border-slate-100 font-bold text-slate-700">
         5. 10 Produk Terlaris (Top 10)
       </div>
       <table class="w-full text-sm">
-        <thead class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase">
-          <tr><th class="p-4 text-left">RANK</th><th class="p-4 text-left">NAMA PRODUK</th><th class="p-4 text-right">TERJUAL</th></tr>
+        <thead
+          class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase"
+        >
+          <tr
+            ><th class="p-4 text-left">RANK</th><th class="p-4 text-left"
+              >NAMA PRODUK</th
+            ><th class="p-4 text-right">TERJUAL</th></tr
+          >
         </thead>
         <tbody class="divide-y divide-slate-50">
-          {q5.map((item, index) => (
-            <tr>
-              <td class="p-4 text-slate-400">{index + 1}</td>
-              <td class="p-4 font-medium text-slate-600">{item.PRODUCT_NAME}</td>
-              <td class="p-4 text-right font-bold text-blue-600">{item.TOTAL_TERJUAL} pcs</td>
-            </tr>
-          ))}
+          {
+            q5.map((item, index) => (
+              <tr>
+                <td class="p-4 text-slate-400">{index + 1}</td>
+                <td class="p-4 font-medium text-slate-600">
+                  {item.PRODUCT_NAME}
+                </td>
+                <td class="p-4 text-right font-bold text-blue-600">
+                  {item.TOTAL_TERJUAL} pcs
+                </td>
+              </tr>
+            ))
+          }
         </tbody>
       </table>
     </section>
 
-    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <section
+      class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+    >
       <div class="p-5 border-b border-slate-100 font-bold text-slate-700">
         6. Profit bulanan per produk
       </div>
       <table class="w-full text-sm">
-        <thead class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase">
-          <tr><th class="p-4 text-left">BULAN</th><th class="p-4 text-left">NAMA PRODUK</th><th class="p-4 text-right">TOTAL PROFIT</th></tr>
+        <thead
+          class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase"
+        >
+          <tr
+            ><th class="p-4 text-left">BULAN</th><th class="p-4 text-left"
+              >NAMA PRODUK</th
+            ><th class="p-4 text-right">TOTAL PROFIT</th></tr
+          >
         </thead>
         <tbody class="divide-y divide-slate-50">
-          {q6.map(item => (
-            <tr>
-              <td class="p-4 text-slate-400 font-bold">{convertBulan(item.BULAN)}</td>
-              <td class="p-4 font-medium">{item.PRODUCT_NAME}</td>
-              <td class="p-4 text-right font-black text-emerald-600">{formatRupiah(item.TOTAL_PROFIT)}</td>
-            </tr>
-          ))}
+          {
+            q6.map((item) => (
+              <tr>
+                <td class="p-4 text-slate-400 font-bold">
+                  {convertBulan(item.BULAN)}
+                </td>
+                <td class="p-4 font-medium">{item.PRODUCT_NAME}</td>
+                <td class="p-4 text-right font-black text-emerald-600">
+                  {formatRupiah(item.TOTAL_PROFIT)}
+                </td>
+              </tr>
+            ))
+          }
         </tbody>
       </table>
     </section>
 
-    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <section
+      class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+    >
       <div class="p-5 border-b border-slate-100 font-bold text-slate-700">
         7. Jumlah penjualan produk per bulan
       </div>
       <table class="w-full text-sm">
-        <thead class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase">
-          <tr><th class="p-4 text-left">BULAN</th><th class="p-4 text-left">NAMA PRODUK</th><th class="p-4 text-right">TOTAL TERJUAL</th></tr>
+        <thead
+          class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase"
+        >
+          <tr
+            ><th class="p-4 text-left">BULAN</th><th class="p-4 text-left"
+              >NAMA PRODUK</th
+            ><th class="p-4 text-right">TOTAL TERJUAL</th></tr
+          >
         </thead>
         <tbody class="divide-y divide-slate-50">
-          {q7.map(item => (
-            <tr>
-              <td class="p-4 text-slate-400 font-bold">{convertBulan(item.BULAN)}</td>
-              <td class="p-4 font-medium">{item.PRODUCT_NAME}</td>
-              <td class="p-4 text-right font-bold text-blue-600">{item.TOTAL_TERJUAL} Pcs</td>
-            </tr>
-          ))}
+          {
+            q7.map((item) => (
+              <tr>
+                <td class="p-4 text-slate-400 font-bold">
+                  {convertBulan(item.BULAN)}
+                </td>
+                <td class="p-4 font-medium">{item.PRODUCT_NAME}</td>
+                <td class="p-4 text-right font-bold text-blue-600">
+                  {item.TOTAL_TERJUAL} Pcs
+                </td>
+              </tr>
+            ))
+          }
         </tbody>
       </table>
     </section>
 
-    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <section
+      class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+    >
       <div class="p-5 border-b border-slate-100 font-bold text-slate-700">
         8. Jumlah order per customer per bulan
       </div>
       <table class="w-full text-sm">
-        <thead class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase">
-          <tr><th class="p-4 text-left">BULAN</th><th class="p-4 text-left">NAMA CUSTOMER</th><th class="p-4 text-right">JUMLAH ORDER</th></tr>
+        <thead
+          class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase"
+        >
+          <tr
+            ><th class="p-4 text-left">BULAN</th><th class="p-4 text-left"
+              >NAMA CUSTOMER</th
+            ><th class="p-4 text-right">JUMLAH ORDER</th></tr
+          >
         </thead>
         <tbody class="divide-y divide-slate-50">
-          {q8.map(item => (
-            <tr>
-              <td class="p-4 text-slate-400 font-bold">{convertBulan(item.BULAN)}</td>
-              <td class="p-4 font-medium">{item.CUST_NAME}</td>
-              <td class="p-4 text-right font-bold text-indigo-600">{item.JUMLAH_ORDER} Transaksi</td>
-            </tr>
-          ))}
+          {
+            q8.map((item) => (
+              <tr>
+                <td class="p-4 text-slate-400 font-bold">
+                  {convertBulan(item.BULAN)}
+                </td>
+                <td class="p-4 font-medium">{item.CUST_NAME}</td>
+                <td class="p-4 text-right font-bold text-indigo-600">
+                  {item.JUMLAH_ORDER} Transaksi
+                </td>
+              </tr>
+            ))
+          }
         </tbody>
       </table>
     </section>
 
-    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <section
+      class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+    >
       <div class="p-5 border-b border-slate-100 font-bold text-slate-700">
         9. Nominal belanja per customer per bulan
       </div>
       <table class="w-full text-sm">
-        <thead class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase">
-          <tr><th class="p-4 text-left">BULAN</th><th class="p-4 text-left">NAMA CUSTOMER</th><th class="p-4 text-right">TOTAL NOMINAL</th></tr>
+        <thead
+          class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase"
+        >
+          <tr
+            ><th class="p-4 text-left">BULAN</th><th class="p-4 text-left"
+              >NAMA CUSTOMER</th
+            ><th class="p-4 text-right">TOTAL NOMINAL</th></tr
+          >
         </thead>
         <tbody class="divide-y divide-slate-50">
-          {q9.map(item => (
-            <tr>
-              <td class="p-4 text-slate-400 font-bold">{convertBulan(item.BULAN)}</td>
-              <td class="p-4 font-medium">{item.CUST_NAME}</td>
-              <td class="p-4 text-right font-bold text-emerald-600">{formatRupiah(item.TOTAL_NOMINAL)}</td>
-            </tr>
-          ))}
+          {
+            q9.map((item) => (
+              <tr>
+                <td class="p-4 text-slate-400 font-bold">
+                  {convertBulan(item.BULAN)}
+                </td>
+                <td class="p-4 font-medium">{item.CUST_NAME}</td>
+                <td class="p-4 text-right font-bold text-emerald-600">
+                  {formatRupiah(item.TOTAL_NOMINAL)}
+                </td>
+              </tr>
+            ))
+          }
         </tbody>
       </table>
     </section>
 
-    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <section
+      class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+    >
       <div class="p-5 border-b border-slate-100 font-bold text-slate-700">
         10. Layanan kasir per bulan (Produktivitas)
       </div>
       <table class="w-full text-sm">
-        <thead class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase">
-          <tr><th class="p-4 text-left">BULAN</th><th class="p-4 text-left">NAMA KASIR</th><th class="p-4 text-right">TOTAL LAYANAN</th></tr>
+        <thead
+          class="bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase"
+        >
+          <tr
+            ><th class="p-4 text-left">BULAN</th><th class="p-4 text-left"
+              >NAMA KASIR</th
+            ><th class="p-4 text-right">TOTAL LAYANAN</th></tr
+          >
         </thead>
         <tbody class="divide-y divide-slate-50">
-          {q10.map(item => (
-            <tr>
-              <td class="p-4 text-slate-400 font-bold">{convertBulan(item.BULAN)}</td>
-              <td class="p-4 font-medium">{item.NAMA_KASIR}</td>
-              <td class="p-4 text-right font-bold text-purple-600">{item.TOTAL_LAYANAN} TRX</td>
-            </tr>
-          ))}
+          {
+            q10.map((item) => (
+              <tr>
+                <td class="p-4 text-slate-400 font-bold">
+                  {convertBulan(item.BULAN)}
+                </td>
+                <td class="p-4 font-medium">{item.NAMA_KASIR}</td>
+                <td class="p-4 text-right font-bold text-purple-600">
+                  {item.TOTAL_LAYANAN} TRX
+                </td>
+              </tr>
+            ))
+          }
         </tbody>
       </table>
     </section>
-
   </main>
 </DashboardLayout>
