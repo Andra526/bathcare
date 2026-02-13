@@ -1,8 +1,8 @@
 -- Create Database
-CREATE DATABASE IF NOT EXISTS bathcare1_db;
+CREATE DATABASE IF NOT EXISTS bathcarenw_db;
 
 -- Use Database
-USE bathcare1_db;
+USE bathcarenw_db;
 
 -- Create Categories Table
 CREATE TABLE IF NOT EXISTS categories (

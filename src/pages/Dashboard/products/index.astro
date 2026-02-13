@@ -2,40 +2,56 @@
 import Dashboard from "../../../layouts/Dashboard.astro";
 
 let initialProducts = [];
+let initialCategories = [];
+
 try {
-  // Gunakan endpoint yang konsisten (sesuaikan dengan backend kamu)
-  const hasil = await fetch("http://localhost:3000/product");
-  const products = await hasil.json();
-  
-  initialProducts = products.map((p: any) => ({
-        id: p.PRODUCT_ID,
-        name: p.PRODUCT_NAME,
-        price: p.PRICE,
-        stock: p.STOCK,
-        category: p.CATEGORY_ID
-    }));
+    // 1. Ambil data produk
+    const hasil = await fetch("http://localhost:3000/product");
+    const products = await hasil.json();
+
+    initialProducts = products
+        .map((p: any) => ({
+            id: p.PRODUCT_ID,
+            name: p.PRODUCT_NAME,
+            price: p.PRICE,
+            stock: p.STOCK,
+            category: p.CATEGORY_ID,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+    // 2. Ambil data kategori secara dinamis
+    const hasilCat = await fetch("http://localhost:3000/category");
+    initialCategories = await hasilCat.json();
 } catch (e) {
-  console.log("Koneksi database belum tersedia di server-side");
+    console.log("Koneksi API gagal di server-side.");
 }
 ---
 
 <Dashboard title="Manajemen Stok Produk">
-  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
 
-  <main 
-    class="p-8 bg-slate-50 min-h-screen"
-    x-data={`{ 
+    <main
+        class="p-8 bg-slate-50 min-h-screen"
+        x-data={`{ 
         allProducts: ${JSON.stringify(initialProducts).replace(/'/g, "\\'")},
+        allCategories: ${JSON.stringify(initialCategories).replace(/'/g, "\\'")},
         search: '',
         isLoading: false,
         showModal: false,
         isEdit: false,
         formData: { id: '', name: '', price: 0, stock: 0, category: '' },
 
+        get filteredProducts() {
+            return this.allProducts
+                .filter(p => p.name.toLowerCase().includes(this.search.toLowerCase()))
+                .sort((a, b) => a.name.localeCompare(b.name));
+        },
+
         async refreshData() {
             this.isLoading = true;
             try {
-                const res = await fetch("http://localhost:3000/product?t=" + Date.now());
+                const res = await fetch("http://localhost:3000/product");
                 const data = await res.json();
                 this.allProducts = data.map(p => ({
                     id: p.PRODUCT_ID,
@@ -45,7 +61,7 @@ try {
                     category: p.CATEGORY_ID
                 }));
             } catch (err) {
-                console.error(err);
+                console.error("Gagal sinkronisasi data:", err);
             } finally {
                 this.isLoading = false;
             }
@@ -75,8 +91,8 @@ try {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         PRODUCT_NAME: this.formData.name,
-                        PRICE: this.formData.price,
-                        STOCK: this.formData.stock,
+                        PRICE: parseInt(this.formData.price),
+                        STOCK: parseInt(this.formData.stock),
                         CATEGORY_ID: this.formData.category
                     })
                 });
@@ -84,131 +100,276 @@ try {
                 if (res.ok) {
                     this.showModal = false;
                     await this.refreshData();
-                    alert(this.isEdit ? "Produk diperbarui!" : "Produk ditambahkan!");
+                    alert(this.isEdit ? "Produk diperbarui!" : "Produk berhasil ditambah!");
+                } else {
+                    alert("Gagal menyimpan ke database.");
                 }
             } catch (err) {
-                alert("Gagal menyimpan data");
+                alert("Kesalahan koneksi server.");
             }
         },
 
         async deleteProduct(id) {
-            if (!confirm('Hapus produk ini?')) return;
+            if (!confirm('Hapus produk ini secara permanen?')) return;
             try {
                 const res = await fetch("http://localhost:3000/product/" + id, { method: 'DELETE' });
-                if (res.ok) await this.refreshData();
+                if (res.ok) {
+                    this.allProducts = this.allProducts.filter(p => p.id !== id);
+                } else {
+                    alert("Gagal menghapus.");
+                }
             } catch (err) {
-                alert("Gagal menghapus");
+                alert("Error saat menghapus data.");
             }
         }
     }`}
-  >
-    <div class="flex justify-between items-end mb-10">
-      <div>
-        <div class="flex items-center gap-3 mb-1">
-            <span class="px-3 py-1 bg-blue-600 text-white text-[10px] font-black uppercase rounded-full tracking-widest shadow-sm">Inventory Master</span>
-        </div>
-        <h1 class="text-3xl font-black text-slate-800 uppercase tracking-tight">Daftar Produk</h1>
-      </div>
+    >
+        <div class="flex justify-between items-end mb-10">
+            <div>
+                <div class="flex items-center gap-3 mb-1">
+                    <span
+                        class="px-3 py-1 bg-blue-600 text-white text-[10px] font-black uppercase rounded-full tracking-widest shadow-sm"
+                        >Inventory Master</span
+                    >
+                </div>
+                <h1
+                    class="text-3xl font-black text-slate-800 uppercase tracking-tight"
+                >
+                    Daftar Produk
+                </h1>
+            </div>
 
-      <div class="flex gap-4 items-center">
-        <div class="relative">
-            <input type="text" x-model="search" placeholder="Cari nama produk..." class="pl-4 pr-10 py-2 border border-slate-200 rounded-xl text-sm w-72 shadow-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all" />
-            <div class="absolute right-3 top-2.5 text-slate-400" x-show="!search">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <div class="flex gap-4 items-center">
+                <div class="relative">
+                    <input
+                        type="text"
+                        x-model="search"
+                        placeholder="Cari nama produk..."
+                        class="pl-4 pr-10 py-2 border border-slate-200 rounded-xl text-sm w-72 shadow-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                    />
+                    <div
+                        class="absolute right-3 top-2.5 text-slate-400"
+                        x-show="!search"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            viewBox="0 0 24 24"
+                            ><circle cx="11" cy="11" r="8"></circle><path
+                                d="m21 21-4.3-4.3"></path></svg
+                        >
+                    </div>
+                </div>
+                <button
+                    @click="openAddModal()"
+                    class="bg-blue-600 text-white px-5 py-2 rounded-xl font-bold text-sm hover:bg-blue-700 transition-all shadow-lg shadow-blue-200"
+                >
+                    + Tambah Produk
+                </button>
             </div>
         </div>
-        <button @click="openAddModal()" class="bg-blue-600 text-white px-5 py-2 rounded-xl font-bold text-sm hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
-            + Tambah Produk
-        </button>
-      </div>
-    </div>
 
-    <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
-        <table class="w-full text-left border-collapse">
-            <thead class="bg-slate-50/80 backdrop-blur-md">
-                <tr class="text-[11px] font-black text-slate-400 uppercase tracking-wider">
-                    <th class="p-6 border-b border-slate-100">Produk</th>
-                    <th class="p-6 text-center border-b border-slate-100">Stok</th>
-                    <th class="p-6 text-right border-b border-slate-100">Harga</th>
-                    <th class="p-6 text-center border-b border-slate-100">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-50">
-                <template x-for="product in allProducts.filter(p => p.name.toLowerCase().includes(search.toLowerCase()))" :key="product.id">
-                    <tr class="hover:bg-blue-50/40 transition-all group">
-                        <td class="p-6">
-                            <p class="font-bold text-slate-800 text-sm group-hover:text-blue-600 transition-colors" x-text="product.name"></p>
-                            <p class="text-[10px] text-slate-400 font-mono mt-1" x-text="'ID: ' + product.id"></p>
-                        </td>
-                        <td class="p-6 text-center">
-                            <span :class="product.stock <= 5 ? 'bg-red-500 text-white' : 'bg-emerald-100 text-emerald-600'" 
-                                  class="px-3 py-1 rounded-full font-black text-xs inline-block min-w-[35px]" x-text="product.stock"></span>
-                        </td>
-                        <td class="p-6 text-right font-black text-slate-700">
-                             <span class="text-[10px] text-slate-400 mr-1 uppercase">Rp</span><span x-text="Number(product.price).toLocaleString('id-ID')"></span>
-                        </td>
-                        <td class="p-6 text-center">
-                            <div class="flex justify-center gap-3">
-                                <button @click="openEditModal(product)" class="text-[11px] font-black uppercase tracking-tighter text-blue-600 hover:text-blue-800 transition-colors">Edit</button>
-                                <button @click="deleteProduct(product.id)" class="text-[11px] font-black uppercase tracking-tighter text-red-500 hover:text-red-700 transition-colors">Hapus</button>
-                            </div>
-                        </td>
+        <div
+            class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden"
+        >
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50/80 backdrop-blur-md">
+                    <tr
+                        class="text-[11px] font-black text-slate-400 uppercase tracking-wider"
+                    >
+                        <th class="p-6 border-b border-slate-100"
+                            >Produk (A-Z)</th
+                        >
+                        <th class="p-6 text-center border-b border-slate-100"
+                            >Stok</th
+                        >
+                        <th class="p-6 text-right border-b border-slate-100"
+                            >Harga</th
+                        >
+                        <th class="p-6 text-center border-b border-slate-100"
+                            >Aksi</th
+                        >
                     </tr>
-                </template>
-            </tbody>
-        </table>
-        
-        <template x-if="allProducts.filter(p => p.name.toLowerCase().includes(search.toLowerCase())).length === 0">
-            <div class="p-20 text-center">
-                <p class="text-slate-400 font-bold uppercase tracking-widest text-xs">Produk tidak ditemukan</p>
-            </div>
-        </template>
-    </div>
+                </thead>
+                <tbody class="divide-y divide-slate-50">
+                    <template
+                        x-for="product in filteredProducts"
+                        :key="product.id"
+                    >
+                        <tr class="hover:bg-blue-50/40 transition-all group">
+                            <td class="p-6">
+                                <p
+                                    class="font-bold text-slate-800 text-sm group-hover:text-blue-600 transition-colors"
+                                    x-text="product.name"
+                                >
+                                </p>
+                                <p
+                                    class="text-[10px] text-slate-400 font-mono mt-1"
+                                    x-text="'ID: ' + product.id"
+                                >
+                                </p>
+                            </td>
+                            <td class="p-6 text-center">
+                                <span
+                                    :class="product.stock <= 5 ? 'bg-red-500 text-white' : 'bg-emerald-100 text-emerald-600'"
+                                    class="px-3 py-1 rounded-full font-black text-xs inline-block min-w-[35px]"
+                                    x-text="product.stock"></span>
+                            </td>
+                            <td
+                                class="p-6 text-right font-black text-slate-700"
+                            >
+                                <span
+                                    class="text-[10px] text-slate-400 mr-1 uppercase"
+                                    >Rp</span
+                                ><span
+                                    x-text="Number(product.price).toLocaleString('id-ID')"
+                                ></span>
+                            </td>
+                            <td class="p-6 text-center">
+                                <div class="flex justify-center gap-3">
+                                    <button
+                                        @click="openEditModal(product)"
+                                        class="text-[11px] font-black uppercase tracking-tighter text-blue-600 hover:text-blue-800 transition-colors"
+                                        >Edit</button
+                                    >
+                                    <button
+                                        @click="deleteProduct(product.id)"
+                                        class="text-[11px] font-black uppercase tracking-tighter text-red-500 hover:text-red-700 transition-colors"
+                                        >Hapus</button
+                                    >
+                                </div>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
 
-    <div x-show="showModal" 
-         class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-md" 
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-cloak>
-        <div class="bg-white p-8 rounded-[2rem] shadow-2xl w-full max-w-md mx-4" @click.away="showModal = false">
-            <h2 class="text-2xl font-black text-slate-800 mb-6 uppercase tracking-tight" x-text="isEdit ? 'Update Produk' : 'Tambah Produk'"></h2>
-            
-            <div class="space-y-5">
-                <div>
-                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 tracking-widest">Nama Produk</label>
-                    <input type="text" x-model="formData.name" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-slate-700 transition-all" placeholder="Contoh: Giv Sabun Mandi" />
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 tracking-widest">Harga (Rp)</label>
-                        <input type="number" x-model="formData.price" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-slate-700" />
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 tracking-widest">Stok Unit</label>
-                        <input type="number" x-model="formData.stock" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-slate-700" />
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 tracking-widest">Kategori ID</label>
-                    <input type="text" x-model="formData.category" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-slate-700" placeholder="K-001" />
-                </div>
-            </div>
+        <div
+            x-show="showModal"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-md"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-cloak
+        >
+            <div
+                class="bg-white p-8 rounded-[2rem] shadow-2xl w-full max-w-md mx-4"
+                @click.away="showModal = false"
+            >
+                <h2
+                    class="text-2xl font-black text-slate-800 mb-6 uppercase tracking-tight"
+                    x-text="isEdit ? 'Update Produk' : 'Tambah Produk'"
+                >
+                </h2>
 
-            <div class="mt-10 flex gap-4">
-                <button @click="showModal = false" class="flex-1 px-4 py-4 font-black text-slate-400 uppercase text-[11px] hover:bg-slate-50 rounded-2xl transition-all tracking-widest">Batal</button>
-                <button @click="saveProduct()" class="flex-1 px-4 py-4 font-black text-white bg-blue-600 hover:bg-blue-700 rounded-2xl shadow-xl shadow-blue-100 transition-all uppercase text-[11px] tracking-widest">Simpan</button>
+                <div class="space-y-5">
+                    <div>
+                        <label
+                            class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 tracking-widest"
+                            >Nama Produk</label
+                        >
+                        <input
+                            type="text"
+                            x-model="formData.name"
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-slate-700 transition-all"
+                            placeholder="Nama produk..."
+                        />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label
+                                class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 tracking-widest"
+                                >Harga (Rp)</label
+                            >
+                            <input
+                                type="number"
+                                x-model="formData.price"
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-slate-700"
+                            />
+                        </div>
+                        <div>
+                            <label
+                                class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 tracking-widest"
+                                >Stok Unit</label
+                            >
+                            <input
+                                type="number"
+                                x-model="formData.stock"
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-slate-700"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 tracking-widest"
+                            >Kategori Produk</label
+                        >
+                        <div class="relative">
+                            <select
+                                x-model="formData.category"
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-slate-700 appearance-none cursor-pointer"
+                            >
+                                <option value="" disabled selected
+                                    >-- Pilih Kategori --</option
+                                >
+                                <template
+                                    x-for="cat in allCategories"
+                                    :key="cat.CATEGORY_ID"
+                                >
+                                    <option
+                                        :value="cat.CATEGORY_ID"
+                                        x-text="cat.CATEGORY + ' (' + cat.CATEGORY_ID + ')'"
+                                    ></option>
+                                </template>
+                            </select>
+                            <div
+                                class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="16"
+                                    height="16"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    viewBox="0 0 24 24"
+                                    ><path d="m6 9 6 6 6-6"></path></svg
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-10 flex gap-4">
+                    <button
+                        @click="showModal = false"
+                        class="flex-1 px-4 py-4 font-black text-slate-400 uppercase text-[11px] hover:bg-slate-50 rounded-2xl transition-all tracking-widest"
+                        >Batal</button
+                    >
+                    <button
+                        @click="saveProduct()"
+                        class="flex-1 px-4 py-4 font-black text-white bg-blue-600 hover:bg-blue-700 rounded-2xl shadow-xl shadow-blue-100 transition-all uppercase text-[11px] tracking-widest"
+                        >Simpan</button
+                    >
+                </div>
             </div>
         </div>
-    </div>
-  </main>
+    </main>
 </Dashboard>
 
 <style>
-    [x-cloak] { display: none !important; }
-    /* Memperhalus font di dashboard */
-    main {
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
+    [x-cloak] {
+        display: none !important;
     }
 </style>

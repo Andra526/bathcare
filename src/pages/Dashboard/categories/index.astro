@@ -1,7 +1,6 @@
 ---
 import Dashboard from "../../../layouts/Dashboard.astro";
 
-// Ambil data awal dari backend saat halaman dirender
 let categoriesFromDB = [];
 try {
   const response = await fetch('http://localhost:3000/category');
@@ -21,30 +20,50 @@ try {
     x-data={`{ 
         selectedCategory: 'Semua',
         allCategories: ${JSON.stringify(categoriesFromDB)},
+        showModal: false,
+        isEdit: false,
+        formData: { id: '', name: '' },
         
-        // Fungsi Tambah Kategori (Input ID Manual agar Inisial 'SB', 'AD' tetap jalan)
-        async addCategory() {
-            const id = prompt("Masukkan Inisial Kategori (Contoh: MW, HD, BB):");
-            if (!id) return;
+        openAddModal() {
+            this.isEdit = false;
+            this.formData = { id: '', name: '' };
+            this.showModal = true;
+        },
 
-            const name = prompt("Masukkan Nama Lengkap Kategori:");
-            if (!name) return;
+        openEditModal(cat) {
+            this.isEdit = true;
+            this.formData = { id: cat.CATEGORY_ID, name: cat.CATEGORY };
+            this.showModal = true;
+        },
 
-            const res = await fetch('http://localhost:3000/category', {
-                method: 'POST',
+        async saveCategory() {
+            if (!this.formData.name) {
+                alert("Nama kategori wajib diisi!");
+                return;
+            }
+
+            const method = this.isEdit ? 'PUT' : 'POST';
+            const url = this.isEdit 
+                ? 'http://localhost:3000/category/' + this.formData.id 
+                : 'http://localhost:3000/category';
+
+            const res = await fetch(url, {
+                method: method,
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: id, name: name }) // Kirim ID dan Nama ke backend
+                body: JSON.stringify({ 
+                    id: this.formData.id.toUpperCase(), 
+                    name: this.formData.name 
+                })
             });
 
             if (res.ok) {
                 window.location.reload();
             } else {
                 const errorData = await res.json();
-                alert("Gagal: " + (errorData.message || "Pastikan ID belum ada di database"));
+                alert("Gagal: " + (errorData.message || "Terjadi kesalahan"));
             }
         },
 
-        // Fungsi Hapus Kategori
         async deleteCategory(id) {
             if (confirm('Hapus kategori ini?')) {
                 const res = await fetch('http://localhost:3000/category/' + id, {
@@ -59,9 +78,9 @@ try {
     <div class="flex justify-between items-center mb-8">
         <div>
             <h2 class="text-2xl font-black text-slate-800 tracking-tight">Daftar Kategori</h2>
-            <p class="text-slate-400 text-sm font-medium">Kelola kategori produk Anda di database.</p>
+            <p class="text-slate-400 text-sm font-medium">Kelola kategori produk Anda.</p>
         </div>
-        <button @click="addCategory()" class="bg-blue-600 text-white px-5 py-2.5 rounded-2xl text-sm font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all active:scale-95">
+        <button @click="openAddModal()" class="bg-blue-600 text-white px-5 py-2.5 rounded-2xl text-sm font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all active:scale-95">
             + Kategori Baru
         </button>
     </div>
@@ -82,14 +101,56 @@ try {
                 class="relative cursor-pointer p-6 rounded-[2rem] border-2 transition-all text-center group flex items-center justify-center min-h-[100px] hover:border-blue-200"
             >
                 <div class="absolute -top-2 -right-1 opacity-0 group-hover:opacity-100 flex gap-1 transition-all duration-300 transform group-hover:-translate-y-1 z-10">
+                    <button @click.stop="openEditModal(cat)" class="bg-blue-500 text-white w-7 h-7 rounded-full flex items-center justify-center shadow-lg hover:bg-blue-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                    </button>
                     <button @click.stop="deleteCategory(cat.CATEGORY_ID)" class="bg-red-500 text-white w-7 h-7 rounded-full flex items-center justify-center shadow-lg hover:bg-red-600">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                     </button>
                 </div>
 
-                <h3 class="text-sm font-bold text-slate-700" x-text="cat.CATEGORY"></h3>
+                <div class="flex flex-col">
+                    <h3 class="text-sm font-bold text-slate-700 leading-tight" x-text="cat.CATEGORY"></h3>
+                    <span class="text-[9px] font-black text-slate-300 mt-1 uppercase tracking-tighter" x-text="cat.CATEGORY_ID"></span>
+                </div>
             </div>
         </template>
     </div>
+
+    <div x-show="showModal" 
+         class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-md" 
+         x-cloak>
+        <div class="bg-white p-8 rounded-[2rem] shadow-2xl w-full max-w-sm mx-4" @click.away="showModal = false">
+            <h2 class="text-xl font-black text-slate-800 mb-6 uppercase tracking-tight" x-text="isEdit ? 'Edit Kategori' : 'Tambah Kategori'"></h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 tracking-widest">Inisial ID (Contoh: MW)</label>
+                    <input 
+                        type="text" 
+                        x-model="formData.id" 
+                        maxlength="2" 
+                        :disabled="isEdit"
+                        :class="isEdit ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-slate-50 text-slate-700'"
+                        class="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold transition-all uppercase" 
+                        placeholder="XX" 
+                    />
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 tracking-widest">Nama Kategori</label>
+                    <input type="text" x-model="formData.name" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-slate-700 transition-all" placeholder="Nama lengkap..." />
+                </div>
+            </div>
+
+            <div class="mt-8 flex gap-3">
+                <button @click="showModal = false" class="flex-1 px-4 py-3 font-black text-slate-400 uppercase text-[11px] hover:bg-slate-50 rounded-2xl transition-all">Batal</button>
+                <button @click="saveCategory()" class="flex-1 px-4 py-3 font-black text-white bg-blue-600 hover:bg-blue-700 rounded-2xl shadow-xl shadow-blue-100 transition-all uppercase text-[11px]">Simpan</button>
+            </div>
+        </div>
+    </div>
   </main>
 </Dashboard>
+
+<style>
+  [x-cloak] { display: none !important; }
+</style>

@@ -6,13 +6,15 @@ let salesFromDB = [];
 try {
   const response = await fetch("http://localhost:3000/sales/dashboard");
   const result = await response.json();
-  salesFromDB = result.dataTransaksi || [];
+  
+  // DIBALIK DI SINI: Gunakan .reverse() agar data DB terbaru (biasanya di akhir array) muncul di atas
+  salesFromDB = (result.dataTransaksi || []).reverse(); 
 } catch (e) {
   console.log("Backend belum nyala, menampilkan data kosong");
 }
 
 // 2. Helper untuk format (Server Side)
-const formatRupiah = (num) =>
+const formatRupiah = (num: number) =>
   new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
@@ -47,26 +49,20 @@ const formatRupiah = (num) =>
       </div>
     </div>
 
-    <div
-      class="bg-white rounded-2xl shadow-sm overflow-hidden border border-slate-200"
-    >
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden border border-slate-200">
       <table class="w-full text-left">
         <thead class="bg-slate-50 border-b border-slate-200">
-          <tr
-            class="text-[11px] font-black text-slate-400 uppercase tracking-widest"
-          >
+          <tr class="text-[11px] font-black text-slate-400 uppercase tracking-widest">
             <th class="p-5 text-center">WAKTU</th>
             <th class="p-5">PEMBELI</th>
             <th class="p-5">PRODUK</th>
             <th class="p-5 text-center">QTY</th>
-            <th class="p-5 text-right font-bold text-slate-800"
-              >TOTAL NOMINAL</th
-            >
+            <th class="p-5 text-right font-bold text-slate-800">TOTAL NOMINAL</th>
           </tr>
         </thead>
         <tbody id="transaction-table-body" class="divide-y divide-slate-100">
           {
-            salesFromDB.map((item) => (
+            salesFromDB.map((item: any) => (
               <tr class="hover:bg-slate-50/80 transition-colors db-data">
                 <td class="p-5 text-center">
                   <span class="text-[10px] font-mono text-slate-500">
@@ -108,57 +104,74 @@ const formatRupiah = (num) =>
 </DashboardLayout>
 
 <script>
+  // @ts-nocheck
   function loadLocalTransactions() {
     const tableBody = document.getElementById("transaction-table-body");
     const btnDelete = document.getElementById("btn-delete-local");
+    
+    // 1. Bersihkan baris simulasi yang lama
+    const oldSimulations = document.querySelectorAll(".simulation-row");
+    oldSimulations.forEach(row => row.remove());
+
     const localData = JSON.parse(localStorage.getItem("sales_data") || "[]");
 
-    // Tampilkan tombol hapus hanya jika ada data simulasi
-    if (localData.length > 0) {
+    if (localData.length > 0 && btnDelete) {
       btnDelete.style.display = "block";
+    } else if (btnDelete) {
+      btnDelete.style.display = "none";
     }
 
+    // 2. Kita tidak perlu membalik (reverse) localData di sini jika kita ingin 
+    // data paling baru di `localStorage` (index terakhir) muncul paling atas.
+    // Kita gunakan .forEach biasa, tapi dimasukkan dengan .prepend() secara berurutan.
+    
     localData.forEach((item) => {
       const row = document.createElement("tr");
-      // Warna orange muda untuk membedakan data simulasi/baru
-      row.className = "hover:bg-orange-50 transition-colors bg-orange-50/40";
+      row.className = "hover:bg-orange-50 transition-colors bg-orange-50/40 simulation-row";
 
       row.innerHTML = `
         <td class="p-5 text-center">
-          <span class="text-[10px] font-mono text-orange-600 font-bold uppercase tracking-tighter">Baru: ${item.timestamp || item.date}</span>
+          <span class="text-[10px] font-mono text-orange-600 font-bold uppercase tracking-tighter">
+            Baru: ${item.timestamp || item.date || '-'}
+          </span>
         </td>
         <td class="p-5">
           <div class="flex flex-col">
-            <span class="text-sm font-bold text-slate-800">${item.buyer}</span>
-            <span class="text-[9px] font-mono text-blue-500">ID: ${item.trxId}</span>
+            <span class="text-sm font-bold text-slate-800">${item.buyer || 'Unknown'}</span>
+            <span class="text-[9px] font-mono text-blue-500">ID: ${item.trxId || 'N/A'}</span>
           </div>
         </td>
         <td class="p-5">
-          <span class="text-sm font-medium text-slate-600">${item.name}</span>
+          <span class="text-sm font-medium text-slate-600">${item.name || 'Produk'}</span>
         </td>
         <td class="p-5 text-center">
-          <span class="px-2 py-1 bg-orange-100 rounded text-xs font-black text-orange-700">${item.qty} pcs</span>
+          <span class="px-2 py-1 bg-orange-100 rounded text-xs font-black text-orange-700">${item.qty || 0} pcs</span>
         </td>
         <td class="p-5 text-right">
-          <span class="text-sm font-black text-emerald-600">Rp ${(item.subtotal || 0).toLocaleString("id-ID")}</span>
+          <span class="text-sm font-black text-emerald-600">
+            Rp ${(item.subtotal || 0).toLocaleString("id-ID")}
+          </span>
         </td>
       `;
-      // Sisipkan di baris paling atas
-      tableBody.insertBefore(row, tableBody.firstChild);
-    });
-
-    // Event Listener untuk tombol hapus
-    btnDelete.addEventListener("click", () => {
-      if (
-        confirm(
-          "Apakah Anda yakin ingin menghapus semua riwayat transaksi simulasi? Data database utama tidak akan terhapus.",
-        )
-      ) {
-        localStorage.removeItem("sales_data");
-        window.location.reload();
+      
+      if (tableBody) {
+        // .prepend() akan menaruh elemen di posisi paling atas dalam <tbody>
+        tableBody.prepend(row);
       }
     });
   }
 
+  // Event Listeners tetap sama...
+  document.getElementById("btn-delete-local")?.addEventListener("click", () => {
+    if (confirm("Hapus semua riwayat simulasi?")) {
+      localStorage.removeItem("sales_data");
+      loadLocalTransactions();
+    }
+  });
+
   document.addEventListener("DOMContentLoaded", loadLocalTransactions);
+  window.addEventListener("storage", (event) => {
+    if (event.key === "sales_data") loadLocalTransactions();
+  });
+  setInterval(loadLocalTransactions, 2000);
 </script>
